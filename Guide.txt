@@ -1,0 +1,12 @@
+Sol Studio ｜ GitHub Pages 更新
+只把 index.html 上传到原仓库根目录并提交。保留原网址和浏览器，首次打开会把旧对话转入 IndexedDB。设置中填写 Grsai 密钥，点“测试文字连接”会产生一次调用费用。保存后可试发一张已知内容的图片，检查回答。请求失败时保留输入和附件。
+
+＋ 选择附件，或直接拖入、粘贴截图。点文件名预览，× 移除。最多 8 个，每个 15 MB。图片转成白底 JPEG，长边最多 2048 像素。每份文档最多 6 万字符，PDF 最多 80 页。只提取文字、表格单元格值，不保留排版、图表、嵌入图片或公式计算。扫描件请用截图。旧版 DOC 和 XLS 请另存为 DOCX 和 XLSX。请先预览核对，尤其是复杂表格和 PDF。
+
+发送时，当前对话的历史图片和文档文字会一起重发，可能增加费用或超出接口限制。建议不同任务分开建对话。记录保存的是处理后的内容，不是原件。勾选记住密钥后，同源脚本可读取密钥。避免在共享设备保存。清除站点数据会删除本地记录。
+
+可选跨域方案（仅在浏览器报 CORS 时使用）
+1. 在自己的 Cloudflare Workers 中创建 Worker。把 Worker.js 中 https://YOURNAME.github.io 改成实际站点来源，例如 https://gmaple.github.io ，不加仓库路径和末尾斜杠。粘贴代码并部署。请勿使用第三方提供的中转地址，转发服务可接触密钥与对话。
+2. 用代码编辑器打开 index.html，查找 const relay='' ，把引号内填为你自己的 Worker 地址，例如 https://example.account.workers.dev ，不加末尾斜杠。
+3. 在文件顶部找到 connect-src blob: ，在其后追加同一 Worker 地址并用空格分隔，保留原有地址。例如 connect-src blob: https://example.account.workers.dev https://grsaiapi.com https://grsai.dakka.com.cn;
+4. 再次提交 index.html。检查连接设置显示的转发地址无误后重新测试。Worker 仅转发两个固定节点，来源检查不等于身份认证。请勿在代码或仓库中写入密钥。默认网页不会使用 Worker。
