@@ -1,1 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://grsaiapi.com https://grsai.dakka.com.cn; base-uri 'none'; form-action 'none'">
+<title>Sol Studio · 创意对话</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#21273b;background:#fafbff;font:14px/1.65 system-ui,"Microsoft Yahei",sans-serif;display:flex;height:100dvh}button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{border:none;background:none;border-radius:12px;padding:9px 13px;transition:.18s}button:hover{background:#e9edff;color:#3851c5}button:disabled{opacity:.5;cursor:default}
+aside{width:248px;background:#f0f3fa;padding:24px 16px;display:flex;flex-direction:column;gap:15px;border-right:1px solid #e5e9f2}b{font-size:19px;letter-spacing:-.5px}i{display:inline-block;width:27px;height:27px;border-radius:50%;vertical-align:middle;background:repeating-linear-gradient(125deg,#485ef0 0 4px,transparent 4px 6px);margin:0 9px 3px 6px}
+.primary{background:#415cec;color:white;box-shadow:0 4px 10px #344cff20}.primary:hover{background:#3049cb;color:white}small,footer{color:#707b93;font-size:12px}aside small{margin:10px 10px 0}nav{flex:1;overflow:auto}nav div{display:flex;margin-bottom:5px;border-radius:12px}nav button:first-child{text-align:left;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.active{background:white;color:#354ecc}
+main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 54% 30%,#ebefff,transparent 49%),#fdfdff}header{display:flex;align-items:center;gap:8px;padding:16px 4%;font-weight:600}header button:last-child{margin-left:auto;border:1px solid #dce1ef;background:white;font-weight:400;font-size:13px}section{flex:1;overflow:auto;display:flex;flex-direction:column;padding:12px 5%}article,#home,#bottom{width:min(100%,780px);margin:0 auto}#home{text-align:center;margin:auto;padding:20px 0 5vh}svg{width:156px;height:110px}h1{font-size:clamp(26px,3vw,40px);letter-spacing:-1px;margin:10px 0 4px}p{color:#69748b;margin:0 0 24px}#bottom{width:min(90%,780px)}#box{background:white;border:1px solid #dce2f2;border-radius:22px;padding:16px;box-shadow:0 9px 35px #344d9710}#box:focus-within{border-color:#98a9ff}textarea{border:none;resize:none;width:100%;outline:none;font-size:16px;height:62px;max-height:25vh}#bar{display:flex;align-items:center;gap:8px}#send{margin-left:auto;width:42px;height:42px;font-size:23px;line-height:1}footer{text-align:center;padding:12px}dialog{width:min(92%,420px);border:none;border-radius:22px;padding:25px;color:inherit}dialog::backdrop{background:#19234855;backdrop-filter:blur(4px)}input[type=password],input[type=text],select{width:100%;padding:11px;border:1px solid #d8ddec;border-radius:10px;margin:6px 0 16px;background:white}dialog p{font-size:13px;margin:12px 0}dialog .primary{float:right}article{padding:14px 0;overflow-wrap:anywhere}article div{white-space:pre-wrap;font-size:16px;line-height:1.85}article.user div{margin-left:auto;background:#e9eeff;border-radius:18px 18px 3px 18px;padding:10px 17px;width:fit-content;max-width:86%}article button{font-size:12px;color:#707b93}#notice{color:#ae4a31;overflow-wrap:anywhere;max-height:15vh;overflow:auto}#menu,#shade{display:none}
+@media(max-width:760px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:3}body.open aside{display:flex}body.open #shade{display:block;position:fixed;inset:0;background:#17254755;z-index:2}#menu{display:block}svg{height:75px}#home{padding:0}header{padding:9px}footer{font-size:11px}p{font-size:13px}}
+</style>
+<aside><b><i></i>Sol Studio</b><button class="primary" id="fresh">＋　新建对话</button><small>最近对话</small><nav></nav><button id="settings">⚙　连接设置</button></aside><div id="shade"></div>
+<main><header><button id="menu">☰</button>GPT-6.2 Sol<button id="status"></button></header>
+<section><div id="home">
+<svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#78d7ff"/><stop offset=".48" stop-color="#344ff1"/><stop offset="1" stop-color="#b18bff"/></linearGradient></defs><g id="art" fill="none" stroke="url(#g)" stroke-width="1.7"></g></svg>
+<h1>今天，想聊点什么？</h1><p>从一个想法开始，一起把细节想清楚。</p>
+</div></section>
+<div id="bottom"><div id="notice" role="alert"></div><div id="box"><textarea placeholder="输入问题，或描述你的想法…" aria-label="消息"></textarea><div id="bar"><label><input id="stream" type="checkbox" checked> 流式输出</label><small>·　Shift + Enter 换行</small><button id="send" class="primary" aria-label="发送">↑</button></div></div><footer>对话记录保存在本机浏览器 · AI 回复请核实</footer></div></main>
+<dialog><button style="float:right" id="close">✕</button><b>连接设置</b><p>请求将携带密钥和当前对话，直接发送至所选 Grsai 节点。</p>
+<label>服务节点<select id="host"><option value="0">国内 · grsai.dakka.com.cn</option><option value="1">全球 · grsaiapi.com</option></select></label>
+<label>Grsai API Key<input type="password" id="key" placeholder="粘贴你的 API Key" autocomplete="off"></label><label><input type="checkbox" id="remember"> 在此浏览器记住密钥</label><p>勾选后以明文保存在本地，同源网站脚本可读取。公共设备请勿勾选。未勾选时刷新即失效。</p><button id="forget">清除密钥</button><button class="primary" id="save">保存设置</button></dialog>
+<script>
+const $=s=>document.querySelector(s), section=$('section'), input=$('textarea'), dlg=$('dialog'), btn=$('#send'), note=$('#notice'), prefix='sol:'+location.pathname+':'
+const get=k=>{try{return JSON.parse(localStorage.getItem(prefix+k))}catch{return null}}
+function put(k,v){try{if(v===null)localStorage.removeItem(prefix+k);else localStorage.setItem(prefix+k,JSON.stringify(v))}catch{note.textContent='本地存储操作失败，请检查浏览器设置或清理站点数据。'}}
+let chats=get('history')||[], current=null, token=get('token')||'', node=get('node')===1?1:0, ctrl
+for(let i=0;i<36;i++)$('#art').insertAdjacentHTML('beforeend','<ellipse cx="80" cy="55" rx="60" ry="29" transform="rotate('+(-32+i*1.8)+' 80 55) translate(0 '+(10*Math.sin(i/5))+')"/>')
+function settings(){
+ $('#key').value=token;$('#host').selectedIndex=node;$('#remember').checked=!!get('token');dlg.showModal()
+}
+$('#settings').onclick=$('#status').onclick=settings
+$('#close').onclick=()=>dlg.close()
+dlg.onclose=()=>{$('#key').value='';input.focus()}
+$('#save').onclick=()=>{token=$('#key').value.trim().replace(/^Bearer\s+/i,'');node=$('#host').selectedIndex;put('node',node);put('token',$('#remember').checked&&token?token:null);dlg.close();sidebar()}
+$('#forget').onclick=()=>{token='';put('token',null);dlg.close();sidebar()}
+$('#menu').onclick=$('#shade').onclick=()=>document.body.classList.toggle('open')
+function sidebar(){
+ $('#status').textContent=token?['国内','全球'][node]+'节点 · 已配置':'设置 API Key'
+ const nav=$('nav');nav.replaceChildren()
+ if(!chats.length)nav.textContent='　暂无历史对话'
+ for(const c of chats){
+ const row=document.createElement('div'), b=document.createElement('button'), del=document.createElement('button')
+ if(c===current)row.className='active'
+ b.textContent=c[0].content.slice(0,35);b.onclick=()=>openChat(c)
+ del.textContent='×';del.title='删除对话';del.onclick=()=>{if(!ctrl&&confirm('删除这段本地对话？')){chats=chats.filter(x=>x!==c);put('history',chats);if(c===current)openChat(null);else sidebar()}}
+ b.disabled=del.disabled=!!ctrl;row.append(b,del);nav.append(row)
+ }
+ for(const id of ['fresh','settings','status','stream'])$('#'+id).disabled=!!ctrl
+}
+function message(m){
+ const a=document.createElement('article'), d=document.createElement('div');a.className=m.role
+ if(m.role==='assistant')a.innerHTML='<b><i></i>Sol</b>'
+ d.textContent=m.content;a.append(d);section.append(a)
+ if(m.role==='assistant'){const copy=document.createElement('button');copy.textContent='复制';copy.onclick=async()=>{try{await navigator.clipboard.writeText(d.textContent);copy.textContent='已复制'}catch{copy.textContent='请手动选择复制'}};a.append(copy)}
+ return d
+}
+function openChat(c){
+ if(ctrl)return
+ current=c;document.body.classList.remove('open');section.querySelectorAll('article').forEach(a=>a.remove());$('#home').hidden=!!c
+ c?.forEach(message);sidebar();note.textContent='';input.value='';input.oninput();section.scrollTop=section.scrollHeight
+}
+$('#fresh').onclick=()=>openChat(null)
+input.oninput=()=>{input.style.height='62px';input.style.height=Math.max(62,input.scrollHeight)+'px'}
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer: coarse)').matches){e.preventDefault();if(!ctrl)send()}}
+async function readReply(res,add){
+ if(!res.ok||res.headers.get('content-type')?.includes('application/json')){
+ const obj=await res.json().catch(()=>({}))
+ if(!res.ok||obj.error)throw Error('HTTP '+res.status+' '+(obj.error?.message||obj.message||({401:'请检查密钥',429:'请检查额度或稍后重试'}[res.status]||'请求失败')))
+ add(obj.choices?.[0]?.message?.content);return
+ }
+ const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
+ let buffer=''
+ while(true){
+ const {value,done}=await reader.read();buffer+=value||''
+ const lines=buffer.split('\n');buffer=done?'':lines.pop()
+ for(let line of lines){
+ line=line.trim();if(!line.startsWith('data:'))continue
+ const data=line.slice(5).trim();if(data==='[DONE]'){reader.cancel();return}
+ if(!data)continue
+ const obj=JSON.parse(data);if(obj.error)throw Error(obj.error.message||'生成失败')
+ add(obj.choices?.[0]?.delta?.content)
+ }
+ if(done)return
+ }
+}
+async function send(){
+ if(ctrl){ctrl.abort();return}
+ const q=input.value.trim();if(!q){input.focus();return}
+ if(!token){settings();return}
+ const user={role:'user',content:q},messages=[...(current||[]),user]
+ ctrl=new AbortController();sidebar();btn.textContent='■';btn.ariaLabel='停止';input.disabled=true;input.value='';input.oninput();note.textContent='';$('#home').hidden=true
+ message(user);const out=message({role:'assistant',content:'正在思考…'});section.scrollTop=section.scrollHeight
+ let answer='',err=''
+ try{
+ const res=await fetch(['https://grsai.dakka.com.cn','https://grsaiapi.com'][node]+'/v1/chat/completions',{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-6.2-sol',messages,stream:$('#stream').checked})})
+ await readReply(res,s=>{if(typeof s==='string'){const follow=section.scrollHeight-section.scrollTop-section.clientHeight<90;answer+=s;out.textContent=answer;if(follow)section.scrollTop=section.scrollHeight}})
+ if(!answer.trim())throw Error('没有收到文本，请关闭流式输出后重试。')
+ }catch(e){err=ctrl.signal.aborted?'已停止生成':e instanceof TypeError?'连接失败。请切换节点，或检查网络和服务端跨域权限（CORS）。':String(e.message).replaceAll(token,'***').slice(0,220)}
+ finally{
+ ctrl=null;btn.textContent='↑';btn.ariaLabel='发送';input.disabled=false
+ if(answer.trim()){
+ if(err){answer+='\n\n[回复中断]';out.textContent=answer}
+ chats=chats.filter(c=>c!==current);current=[...messages,{role:'assistant',content:answer}];chats.unshift(current);put('history',chats);sidebar()
+ }else{openChat(current);input.value=q;input.oninput()}
+ if(err)note.textContent=err;input.focus()
+ }
+}
+btn.onclick=send;sidebar()
+</script></html>
 
